@@ -1,0 +1,294 @@
+1) 
+import numpy as np 
+from sklearn.linear_model import SGDRegressor 
+from sklearn.preprocessing import StandardScaler 
+ 
+X=np.array([[1,2], 
+           [3,4], 
+           [2,1]]) 
+ 
+y=np.array([1,1,0]) 
+ 
+scaler=StandardScaler() 
+ 
+X_scaled=scaler.fit_transform(X) 
+ 
+adaline=SGDRegressor( 
+   max_iter=1000, 
+   eta0=0.01, 
+   learning_rate='constant', 
+   penalty=None 
+) 
+ 
+adaline.fit(X_scaled,y) 
+ 
+sample=scaler.transform([[3,4]]) 
+ 
+prediction=adaline.predict(sample) 
+ 
+print("Weights:",adaline.coef_) 
+print("Bias:",adaline7.intercept_) 
+print("Prediction for [3,4]:",prediction) 
+ 
+--------------------------------------------------------------------------------------------------------------------
+2) use below as csv file
+Sunny,Warm,Normal,Strong,Warm,Same,Yes
+Sunny,Warm,High,Strong,Warm,Same,Yes
+Rainy,Cold,High,Strong,Warm,Change,No
+Sunny,Warm,High,Strong,Cool,Change,Yes
+import csv 
+ 
+hypothesis=['%','%','%','%','%','%'] 
+with open('trainingdata.csv') as csv_file : 
+   data=csv.reader(csv_file) 
+ 
+   examples=[] 
+ 
+   print("Training examples:\n") 
+ 
+   for row in data: 
+       print(row) 
+ 
+       if row[-1].upper()=='YES': 
+           examples.append(row) 
+ 
+hypothesis=examples[0][:-1] 
+ 
+for example in examples: 
+   for i in range(len(hypothesis)): 
+       if hypothesis[i]!=example[i]: 
+           hypothesis[i]='?' 
+ 
+print("\n Final hypothesis is :") 
+print(hypothesis) 
+ ------------------------------------------------------------------------------------------------------------
+3) csv data
+Sky,Temp,Humidity,Wind,Water,Forecast,EnjoySport
+Sunny,Warm,Normal,Strong,Warm,Same,Yes
+Sunny,Warm,High,Strong,Warm,Same,Yes
+Rainy,Cold,High,Strong,Warm,Change,No
+Sunny,Warm,High,Strong,Cool,Change,Yes
+import pandas as pd 
+import numpy as np 
+ 
+# Read CSV file 
+data = pd.read_csv("trainingdata.csv") 
+ 
+# Extract concepts and target 
+concepts = np.array(data.iloc[:, :-1]) 
+target = np.array(data.iloc[:, -1]) 
+ 
+# Initialize specific hypothesis 
+S = concepts[0].copy() 
+ 
+# Initialize general hypothesis 
+G = [["?" for i in range(len(S))] for i in range(len(S))] 
+ 
+# Candidate Elimination Algorithm 
+for i, h in enumerate(concepts): 
+ 
+   # Positive example 
+   if target[i].lower() == "yes": 
+ 
+       for x in range(len(S)): 
+           if h[x] != S[x]: 
+               S[x] = "?" 
+               G[x][x] = "?" 
+ 
+   # Negative example 
+   if target[i].lower() == "no": 
+ 
+       for x in range(len(S)): 
+           if h[x] != S[x]: 
+               G[x][x] = S[x] 
+           else: 
+               G[x][x] = "?" 
+ 
+# Remove unnecessary rows 
+G = [g for g in G if g != ["?", "?", "?", "?", "?", "?"]] 
+ 
+# Print final hypotheses 
+print("Final Specific Hypothesis:") 
+print(S) 
+ 
+print("\nFinal General Hypothesis:") 
+for g in G: 
+   print(g)
+-----------------------------------------------------------------------------------------------
+4)
+
+# CSV
+# Outlook,Temperature,Humidity,Wind,PlayTennis
+# Sunny,Hot,High,Weak,No
+# Sunny,Hot,High,Strong,No
+# Overcast,Hot,High,Weak,Yes
+# Rain,Mild,High,Weak,Yes
+# Rain,Cool,Normal,Weak,Yes
+# Rain,Cool,Normal,Strong,No
+# Overcast,Cool,Normal,Strong,Yes
+# Sunny,Mild,High,Weak,No
+# Sunny,Cool,Normal,Weak,Yes
+# Rain,Mild,Normal,Weak,Yes
+# Sunny,Mild,Normal,Strong,Yes
+# Overcast,Mild,High,Strong,Yes
+# Overcast,Hot,Normal,Weak,Yes
+# Rain,Mild,High,Strong,No
+import pandas as pd
+from sklearn.preprocessing import LabelEncoder
+from sklearn.tree import DecisionTreeClassifier, export_text
+df = pd.read_csv("dt.csv")
+le = LabelEncoder()
+for col in df.columns:
+    df[col] = le.fit_transform(df[col])
+X = df.drop("PlayTennis", axis=1)
+y = df["PlayTennis"]
+model = DecisionTreeClassifier(criterion='entropy')
+model.fit(X, y)
+print("\nDecision Tree:\n")
+print(export_text(model, feature_names=list(X.columns)))
+newData = [[0, 0, 0, 1]]
+pred = model.predict(newData)
+print("\nPrediction:")
+if pred[0] == 1:
+    print("Yes")
+else:
+    print("No")
+
+
+------------------------------------------------------------------------------------------------------------------------------------------
+# Program 5 use this csv
+Age,Income,Student,Credit_Rating,Buys_Computer
+25,40000,1,0,Yes
+35,60000,0,1,Yes
+45,80000,0,0,No
+20,20000,1,1,Yes
+35,120000,1,0,Yes
+52,18000,0,1,No
+23,95000,1,1,Yes
+40,62000,0,0,No
+60,100000,1,0,Yes
+48,22000,0,1,No
+30,50000,1,0,Yes
+55,30000,0,1,No
+27,70000,1,0,Yes
+42,90000,0,0,No
+33,65000,1,1,Yes
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score
+from sklearn.preprocessing import LabelEncoder
+from sklearn.naive_bayes import GaussianNB
+data = pd.read_csv("data5.csv")
+X = data.iloc[:, :-1]
+le = LabelEncoder()
+y = le.fit_transform(data.iloc[:, -1])
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+ y, test_size=0.2, random_state=0
+)
+model = GaussianNB()
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+print("Actual Output:")
+print(y_test)
+print("\nPredicted Output:")
+print(y_pred)
+print("\nAccuracy:")
+print(accuracy_score(y_test, y_pred))
+
+---------------------------------------------------------------------------------------------------------------------------
+# Program 6
+# Assuming a set of documents that need to be classified,
+# use the Naive Bayesian Classifier model to perform this task.
+# Calculate the accuracy, precision and recall.
+from sklearn.model_selection import train_test_split
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.metrics import accuracy_score
+from sklearn.metrics import precision_score
+from sklearn.metrics import recall_score
+docs = [
+"I love this movie",
+"This film is amazing",
+"Bad movie",
+"Terrible acting",
+"Wonderful story",
+"Worst film"
+]
+y = [1, 1, 0, 0, 1, 0]
+cv = CountVectorizer()
+X = cv.fit_transform(docs)
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+ y, test_size=0.5, random_state=0
+)
+model = MultinomialNB()
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+print("Accuracy:")
+print(accuracy_score(y_test, y_pred))
+print("\nPrecision:")
+print(precision_score(y_test, y_pred, zero_division=1))
+print("\nRecall:")
+print(recall_score(y_test, y_pred, zero_division=1))
+new_docs = [
+"Amazing movie",
+"Bad acting"
+]
+new_X = cv.transform(new_docs)
+prediction = model.predict(new_X)
+print("\nNew Document Prediction:")
+for i in range(len(new_docs)):
+if prediction[i] == 1:
+print(new_docs[i], "-> Positive")
+else:
+print(new_docs[i], "-> Negative")
+
+------------------------------------------------------------------------------------------------------------------------------
+# Program 7
+# Write a program to construct a Bayesian Network
+# considering medical data and demonstrate diagnosis
+# of heart patients using Heart Disease dataset.
+# heart.csv
+# age,sex,cp,trestbps,chol,fbs,restecg,thalach,exang,oldpeak,slope,ca,thal,heartdisease
+# 63,1,1,145,233,1,2,150,0,2.3,3,0,6,0
+# 67,1,4,160,286,0,2,108,1,1.5,2,3,3,2
+# 67,1,4,120,229,0,2,129,1,2.6,2,2,7,1
+# 41,0,2,130,204,0,2,172,0,1.4,1,0,3,0
+# 62,0,4,140,268,0,2,160,0,3.6,3,2,3,3
+# 60,1,4,130,206,0,2,132,1,2.4,2,2,7,4
+import pandas as pd
+import numpy as np
+from pgmpy.models import DiscreteBayesianNetwork
+from pgmpy.inference import VariableElimination
+heart = pd.read_csv("heart.csv")
+heart = heart.replace("?", np.nan)
+print("Few examples from dataset:\n")
+print(heart.head())
+model = DiscreteBayesianNetwork([
+('age', 'trestbps'),
+('age', 'fbs'),
+('sex', 'trestbps'),
+('exang', 'trestbps'),
+('trestbps', 'heartdisease'),
+('fbs', 'heartdisease'),
+('heartdisease', 'restecg'),
+('heartdisease', 'thalach'),
+('heartdisease', 'chol')
+])
+print("\nLearning CPD using Maximum Likelihood Estimator")
+model.fit(heart)
+infer = VariableElimination(model)
+print("\nProbability of Heart Disease given Age = 63\n")
+q1 = infer.query(
+    variables=['heartdisease'],
+    evidence={'age': 63}
+)
+print(q1)
+print("\nProbability of Heart Disease given Cholesterol = 233\n")
+q2 = infer.query(
+    variables=['heartdisease'],
+    evidence={'chol': 233}
+)
+print(q2)
+--------------------------------------------------------------------------------------------------------------------------
